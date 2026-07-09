@@ -94,6 +94,19 @@ it('namedTemplate', () => {
       k => String(+k * 2),
     ),
   ).toEqual('2 4 6 known key')
+
+  // Falsy values that are explicitly set should not fall back to the fallback
+  expect(
+    template('{count}', { count: 0 }, 'N/A'),
+  ).toEqual('0')
+
+  expect(
+    template('{active}', { active: false }, 'unknown'),
+  ).toEqual('false')
+
+  expect(
+    template('{name}', { name: '' }, 'anonymous'),
+  ).toEqual('')
 })
 
 it('slash', () => {

@@ -67,7 +67,7 @@ export function template(str: string, ...args: any[]): string {
 
   if (isObject(firstArg)) {
     const vars = firstArg as Record<string, any>
-    return str.replace(/\{(\w+)\}/g, (_, key) => vars[key] || ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))
+    return str.replace(/\{(\w+)\}/g, (_, key) => key in vars ? vars[key] : ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key))
   }
   else {
     return str.replace(/\{(\d+)\}/g, (_, key) => {
