@@ -148,10 +148,17 @@ export function range(...args: any): number[] {
   }
 
   const arr: number[] = []
-  let current = start
-  while (current < stop) {
-    arr.push(current)
-    current += step || 1
+  // A zero step would never advance; keep the historical fallback of 1.
+  // Respect the step's direction so a negative step counts down instead of
+  // looping forever (e.g. `range(1, 5, -1)` is empty, `range(5, 1, -1)` counts down).
+  step = step || 1
+  if (step > 0) {
+    for (let current = start; current < stop; current += step)
+      arr.push(current)
+  }
+  else {
+    for (let current = start; current > stop; current += step)
+      arr.push(current)
   }
 
   return arr

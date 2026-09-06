@@ -30,6 +30,10 @@ it('range', () => {
   expect(range(2)).toEqual([0, 1])
   expect(range(2, 5)).toEqual([2, 3, 4])
   expect(range(2, 10, 2)).toEqual([2, 4, 6, 8])
+  // negative step counts down, and never loops forever when the direction is wrong
+  expect(range(1, 5, -1)).toEqual([])
+  expect(range(5, 1, -1)).toEqual([5, 4, 3, 2])
+  expect(range(10, 2, -2)).toEqual([10, 8, 6, 4])
 })
 
 it('partition', () => {
