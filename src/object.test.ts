@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { deepMerge, deepMergeWithArray, objectId, objectMap } from './object'
 
 it('objectMap', () => {
@@ -67,6 +67,16 @@ describe('deepMerge', () => {
     deepMerge(obj, payload)
     expect(obj.polluted).toBeUndefined()
     expect(obj2.polluted).toBeUndefined()
+  })
+
+  it('should keep primitive, array and function values typed', () => {
+    expectTypeOf(deepMerge({ str: 'abc' }, { str: 'xyz' })).toEqualTypeOf<{ str: string }>()
+    expectTypeOf(deepMerge({ num: 1 }, { num: 2 })).toEqualTypeOf<{ num: number }>()
+    expectTypeOf(deepMerge({ a: { x: 1 } }, { a: { y: 's' } })).toEqualTypeOf<{ a: { x: number, y: string } }>()
+    expectTypeOf(deepMerge({ a: ['A'] }, { a: ['C'] })).toEqualTypeOf<{ a: string[] }>()
+    expectTypeOf(deepMerge({ fn: () => 1 }, { fn: () => 2 })).toEqualTypeOf<{ fn: () => number }>()
+    expectTypeOf(deepMerge({ a: { x: 1 } }, { a: 'plain' })).toEqualTypeOf<{ a: string }>()
+    expectTypeOf(deepMerge({ a: 'plain' }, { a: { x: 1 } })).toEqualTypeOf<{ a: { x: number } }>()
   })
 })
 

@@ -44,15 +44,25 @@ export type ArgumentsType<T> = T extends ((...args: infer A) => any) ? A : never
 
 export type MergeInsertions<T>
   = T extends object
-    ? { [K in keyof T]: MergeInsertions<T[K]> }
+    ? T extends readonly unknown[] | ((...args: any[]) => any)
+      ? T
+      : { [K in keyof T]: MergeInsertions<T[K]> }
     : T
 
-export type DeepMerge<F, S> = MergeInsertions<{
-  [K in keyof F | keyof S]: K extends keyof S & keyof F
-    ? DeepMerge<F[K], S[K]>
-    : K extends keyof S
-      ? S[K]
-      : K extends keyof F
-        ? F[K]
-        : never;
-}>
+export type DeepMerge<F, S> = F extends object
+  ? S extends object
+    ? F extends readonly unknown[] | ((...args: any[]) => any)
+      ? S
+      : S extends readonly unknown[] | ((...args: any[]) => any)
+        ? S
+        : MergeInsertions<{
+          [K in keyof F | keyof S]: K extends keyof S & keyof F
+            ? DeepMerge<F[K], S[K]>
+            : K extends keyof S
+              ? S[K]
+              : K extends keyof F
+                ? F[K]
+                : never;
+        }>
+    : S
+  : S
